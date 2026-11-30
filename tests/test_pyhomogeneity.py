@@ -104,3 +104,25 @@ def test_buishand_u_test(sample_data):
     assert res.U == 0.0644043126990563
     assert res.avg.mu1 == 157.87285223367698
     assert res.avg.mu2 == 120.93548387096774
+
+def test_mc_p_value_lower_bound():
+    # A strong mean shift makes every simulated statistic smaller than the
+    # observed one, so the Monte Carlo p-value must equal the (B+1) floor
+    # (Phipson & Smyth, 2010) instead of exactly 0.
+    np.random.seed(1)
+    x = np.concatenate([np.random.normal(0, 1, 50), np.random.normal(5, 1, 50)])
+    res = hg.pettitt_test(x, sim=1000)
+    assert res.h == True
+    assert res.p >= 1.0 / (1000 + 1)
+
+
+def test_buishand_lr_change_point_matches_statistic():
+    # cp must be the location of the maximum of the reported V statistic,
+    # not the location of max |S|; the two can disagree because of the
+    # 1/sqrt(k*(n-k)) weighting in V.
+    x = np.array([-0.549746, -1.402873, 1.582752, -1.045147, 0.257594, -1.959395, -1.507808, -0.315292, 0.858179, 0.071343, -2.292309, -1.415552, 0.885829, 0.631902, 0.040260, -0.903123, 0.175323, 0.194431, -0.535249, 0.777351, 0.171338, -0.442851, 1.704904, 0.924346, -1.304861, -0.380575, -0.743627, -0.437122, -0.426450, 1.381407, 0.098371, -0.369457, -1.273220, 1.014987, -1.481060, -0.287100, -0.056824, -0.788105, 0.067710, -1.038906, -0.263677, 0.538251, 1.528260, 1.956677, 0.478200, 0.119345, -0.857465, -0.761948, 0.639305, 0.047526, 3.114834, -0.532462, 0.345584, -0.425514, -2.238771, 1.755397, -0.264193])
+    res = hg.buishand_likelihood_ratio_test(x, sim=None)
+    assert res.cp == 12
+    assert res.V == pytest.approx(0.2689790936975337)
+    assert res.avg.mu1 == pytest.approx(-0.6431878333333333)
+    assert res.avg.mu2 == pytest.approx(0.061755066666666664)
