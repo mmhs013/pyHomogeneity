@@ -120,7 +120,7 @@ def __buishand_lr(x, alpha=0.05):
     
     V = S[:-1] / (x.std() * (k[:-1] *(n-k[:-1]))**0.5)
     
-    return abs(V).max(), abs(S).argmax() + 1
+    return abs(V).max(), abs(V).argmax() + 1
 
 
 # Buishad U statistics test
@@ -140,7 +140,7 @@ def __buishand_u(x):
 def __mc_p_value(func, stat, n, sim): 
     rand_data = np.random.normal(0, 1, [sim, n])
     res = np.asarray(list(map(func, rand_data)))
-    p_val = (res[:,0] > stat).sum() / sim
+    p_val = ((res[:,0] > stat).sum() + 1) / (sim + 1)  # Phipson & Smyth (2010): count the observed statistic in the null ensemble
     
     return p_val
 
